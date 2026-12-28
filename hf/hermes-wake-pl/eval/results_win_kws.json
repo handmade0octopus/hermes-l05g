@@ -1,0 +1,113 @@
+{
+  "step_s": 0.24,
+  "win_ticks": 25,
+  "feat_f": [
+    84,
+    88
+  ],
+  "offs": [
+    -4,
+    -3,
+    -2,
+    -1,
+    0,
+    1,
+    2
+  ],
+  "span_bins": 6,
+  "cooldown_frames": 9,
+  "offs_selected": "mid7",
+  "fold_parity_max_abs": 35.20003128051758,
+  "calA_hours": 3.1000666666666667,
+  "tables": {
+    "0.0": {
+      "T_logit_exact": 12.79725170135498,
+      "ev_bg": 0,
+      "ev_fleurs_test": 0,
+      "ev_calA_per_h": 0.0,
+      "s2": "19/20",
+      "speaker_b_val": "4/5",
+      "speaker_b_train4_diag": "4/4",
+      "speaker_c_diag": "9/12",
+      "synthetic_val": "960/1000",
+      "synthetic_val_bg_ev_per_h": 0.0,
+      "nm_stress_ev": 2,
+      "nm_stress_per_h": 2.0
+    },
+    "0.05": {
+      "T_logit_exact": 12.79725170135498,
+      "ev_bg": 0,
+      "ev_fleurs_test": 0,
+      "ev_calA_per_h": 0.0,
+      "s2": "19/20",
+      "speaker_b_val": "4/5",
+      "speaker_b_train4_diag": "4/4",
+      "speaker_c_diag": "9/12",
+      "synthetic_val": "960/1000",
+      "synthetic_val_bg_ev_per_h": 0.0,
+      "nm_stress_ev": 2,
+      "nm_stress_per_h": 2.0
+    },
+    "0.1": {
+      "T_logit_exact": 12.79725170135498,
+      "ev_bg": 0,
+      "ev_fleurs_test": 0,
+      "ev_calA_per_h": 0.0,
+      "s2": "19/20",
+      "speaker_b_val": "4/5",
+      "speaker_b_train4_diag": "4/4",
+      "speaker_c_diag": "9/12",
+      "synthetic_val": "960/1000",
+      "synthetic_val_bg_ev_per_h": 0.0,
+      "nm_stress_ev": 2,
+      "nm_stress_per_h": 2.0
+    },
+    "0.33": {
+      "T_logit_exact": 11.79725170135498,
+      "ev_bg": 1,
+      "ev_fleurs_test": 0,
+      "ev_calA_per_h": 0.32257,
+      "s2": "19/20",
+      "speaker_b_val": "4/5",
+      "speaker_b_train4_diag": "4/4",
+      "speaker_c_diag": "10/12",
+      "synthetic_val": "967/1000",
+      "synthetic_val_bg_ev_per_h": 0.0,
+      "nm_stress_ev": 5,
+      "nm_stress_per_h": 5.0
+    },
+    "0.5": {
+      "T_logit_exact": 11.79725170135498,
+      "ev_bg": 1,
+      "ev_fleurs_test": 0,
+      "ev_calA_per_h": 0.32257,
+      "s2": "19/20",
+      "speaker_b_val": "4/5",
+      "speaker_b_train4_diag": "4/4",
+      "speaker_c_diag": "10/12",
+      "synthetic_val": "967/1000",
+      "synthetic_val_bg_ev_per_h": 0.0,
+      "nm_stress_ev": 5,
+      "nm_stress_per_h": 5.0
+    },
+    "1.0": {
+      "T_logit_exact": 10.738729476928711,
+      "ev_bg": 3,
+      "ev_fleurs_test": 0,
+      "ev_calA_per_h": 0.96772,
+      "s2": "20/20",
+      "speaker_b_val": "4/5",
+      "speaker_b_train4_diag": "4/4",
+      "speaker_c_diag": "11/12",
+      "synthetic_val": "978/1000",
+      "synthetic_val_bg_ev_per_h": 3.786,
+      "nm_stress_ev": 5,
+      "nm_stress_per_h": 5.0
+    }
+  },
+  "onnx_parity_max_abs": 1.0,
+  "onnx": "hermes_win_linear_dyn.onnx",
+  "score_type": "logit",
+  "onnx_output_name": "score",
+  "onnx_logit_parity_note": "ONNX outputs raw logits (float32); thresholds T_logit_exact computed on ONNX calA logits."
+}

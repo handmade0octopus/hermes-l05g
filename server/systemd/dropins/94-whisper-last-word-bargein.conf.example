@@ -1,0 +1,29 @@
+# Optional drop-in: Whisper last-word endpoint with VAD guard + BUSY barge-in (defaults).
+# These values match the built-in defaults and are shown together as a reference preset.
+# Copy to ~/.config/systemd/user/hermes-speaker-audio.service.d/94-whisper-last-word-bargein.conf
+# then run: systemctl --user daemon-reload && systemctl --user restart hermes-speaker-audio.service
+#
+# Endpoint and barge-in behavior:
+#   - HERMES_SPEAKER_ENDPOINT_MODE=whisper_last_word (or "acoustic" for legacy RMS silence,
+#     or experimental "whisper_pure").
+#   - HERMES_SPEAKER_ENDPOINT_SILENCE_MS: quiet tail threshold in ms (clamped 300..5000).
+#   - HERMES_SPEAKER_ENDPOINT_VAD_GUARD=1 uses SpeechTailTracker (20 ms WebRTC VAD when
+#     webrtcvad-wheels is installed, otherwise adaptive RMS fallback) so continuous speech
+#     during slow ASR inference never gets cut early.
+#   - BUSY barge-in is ON by default (say the wake word while the assistant is thinking).
+#   - PLAYING barge-in is OFF by default because L05G has no acoustic echo cancellation on
+#     the microphone path; enable HERMES_SPEAKER_BARGE_IN_PLAYING=1 only with headphones or
+#     external echo suppression (minimum 1.5 s playback age before a hit is accepted).
+#   - The default queue accepts speech during a running turn and handles barge-in via
+#     VOICE_EPOCH fencing and `POST /v1/runs/{run_id}/stop` (see 93-gateway-runs-transport).
+[Service]
+Environment="HERMES_SPEAKER_ENDPOINT_MODE=whisper_last_word"
+Environment="HERMES_SPEAKER_ENDPOINT_SILENCE_MS=1000"
+Environment="HERMES_SPEAKER_ENDPOINT_VAD_GUARD=1"
+Environment="HERMES_SPEAKER_ENDPOINT_VAD_MIN_RMS=180"
+Environment="HERMES_SPEAKER_ENDPOINT_WORD_MIN_RMS=350"
+Environment="HERMES_SPEAKER_ENDPOINT_VAD_HANGOVER_MS=120"
+Environment="HERMES_SPEAKER_BARGE_IN_BUSY=1"
+Environment="HERMES_SPEAKER_BARGE_IN_PLAYING=0"
+Environment="HERMES_SPEAKER_MAX_BUSY_SECONDS=240"
+Environment="HERMES_SPEAKER_MIN_COMMAND_WORDS=2"

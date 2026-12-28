@@ -1,0 +1,36 @@
+# EXPERIMENTAL optional drop-in: pure-Whisper endpoint (`whisper_pure`).
+# Prefer the default `whisper_last_word` preset (94-whisper-last-word-bargein.conf.example)
+# unless you specifically want endpointing with NO WebRTC VAD and NO PCM RMS word gates.
+#
+# Copy to ~/.config/systemd/user/hermes-speaker-audio.service.d/95-whisper-pure-experimental.conf
+# then run: systemctl --user daemon-reload && systemctl --user restart hermes-speaker-audio.service
+# Rollback: delete this drop-in (returns to earlier drop-ins / built-in defaults) or set
+# HERMES_SPEAKER_ENDPOINT_MODE=whisper_last_word.
+#
+# Why 4000 ms here instead of 1000 ms:
+#   - In `whisper_pure`, VAD guard and word RMS gates are disabled. A stop is accepted only
+#     after HERMES_SPEAKER_ENDPOINT_SILENCE_MS of CONTINUOUS Whisper-verified coverage AFTER
+#     the last accepted Whisper word (`covered_until_mono - last_word_end_mono >= silence_s`).
+#     Coverage NEVER jumps across unverified holes between ASR windows, and adaptive
+#     overlapping window sizes expand to cover measured inference latency + silence_s so
+#     5.5 s / 8.5 s inference stalls do not create coverage gaps.
+#   - Handoff audio is LOSSLESS: `accept_pending_command` passes the FULL command_audio up
+#     to the acceptance moment (`trim_to_last_word=False` by default), so speech in gaps or
+#     recorded after the last snapshot is never cut away. Final full-utterance Whisper ASR
+#     (e.g. HERMES_SPEAKER_ASR_PRESET=improved_prompt with vad_filter=True) cleans trailing
+#     silence afterwards.
+#   - `whisper_pure` forces window ASR preset `bridge` (temperature=0.0, beam_size=1,
+#     word_timestamps=True) even if HERMES_SPEAKER_WAKE_ASR_PRESET is `improved*` — a WARNING
+#     is logged. Final command ASR preset (HERMES_SPEAKER_ASR_PRESET) is unaffected.
+#   - Because pure mode has no acoustic tail guard, 1000 ms can close on brief pauses or
+#     word-timestamp jitter on noisy rooms; 4000 ms is the tested starting point.
+#   - BUSY barge-in and `/v1/runs` transport are independent and remain controlled by their
+#     own settings (see 93-gateway-runs-transport.conf.example).
+[Service]
+Environment="HERMES_SPEAKER_ENDPOINT_MODE=whisper_pure"
+Environment="HERMES_SPEAKER_ENDPOINT_SILENCE_MS=4000"
+Environment="HERMES_SPEAKER_ENDPOINT_VAD_GUARD=0"
+Environment="HERMES_SPEAKER_ENDPOINT_WORD_MIN_RMS=0"
+Environment="HERMES_SPEAKER_ENDPOINT_WORD_MIN_PROB=0.45"
+Environment="HERMES_SPEAKER_ENDPOINT_TAIL_MARGIN_MS=300"
+Environment="HERMES_SPEAKER_COVERAGE_MAX_GAP_MS=50"

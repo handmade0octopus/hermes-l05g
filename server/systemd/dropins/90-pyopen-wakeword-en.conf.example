@@ -1,0 +1,12 @@
+# Drop-in example for English "Hey Hermes" wake word (CPU TFLite via pyopen-wakeword).
+# Prefer using server/install-service.sh --kws-backend pyopen_wakeword --apply.
+# Or copy to ~/.config/systemd/user/hermes-speaker-audio.service.d/90-pyopen-wakeword-en.conf
+# and run `systemctl --user daemon-reload && systemctl --user restart hermes-speaker-audio`.
+# Uses bundled server/models/hey_hermes.tflite unless HERMES_SPEAKER_TFLITE_MODEL is set.
+[Service]
+Environment=HERMES_SPEAKER_WAKE_LANGUAGE=en
+Environment=HERMES_SPEAKER_TTS_LANG=en
+Environment=HERMES_SPEAKER_VOICE=emma
+Environment=HERMES_SPEAKER_KWS_BACKEND=pyopen_wakeword
+Environment=HERMES_SPEAKER_KWS_THRESHOLD=0.6
+Environment=HERMES_SPEAKER_KWS_CONFIRM_FRAMES=3

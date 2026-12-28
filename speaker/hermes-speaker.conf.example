@@ -1,0 +1,76 @@
+# Hermes L05G speaker configuration (POSIX shell syntax, sourced by hermes-env.sh).
+# Copy to /data/hermes/hermes-speaker.conf (mode 0600) and edit HERMES_SERVER_IP.
+# Every variable below is read by speaker scripts or exported to speaker binaries.
+
+# --- Server network (required: set to your Hermes server IP/hostname) ---
+# 192.0.2.10 is an RFC 5737 documentation placeholder, not a real host.
+HERMES_SERVER_IP="192.0.2.10"
+
+# HTTP bridge port on the server: WAV results, /v1/audio/query, /healthz, /v1/audio/say.
+HERMES_BRIDGE_HTTP_PORT="8765"
+
+# TCP PCM microphone stream port on the server (speaker -> server).
+HERMES_BRIDGE_PCM_PORT="8766"
+
+# TCP control command port on the speaker (server -> speaker, token-protected).
+HERMES_CONTROL_PORT="8767"
+
+# TCP playback-done callback port on the server (speaker -> server: PLAY/STATUS/ERROR).
+HERMES_CALLBACK_PORT="8768"
+
+# Shared Bearer/line token file on the speaker (never overwritten by deploy.sh).
+HERMES_TOKEN_FILE="/data/hermes/token"
+
+# --- ALSA and microphone ---
+# Microphone capture PCM device (PDM stereo: 16 kHz S32_LE, 8 bytes per stereo frame).
+HERMES_ALSA_CAPTURE_DEVICE="hw:0,3"
+# Speaker playback PCM device (48 kHz S16_LE stereo; TTS and chimes are 48 kHz stereo).
+HERMES_ALSA_PLAYBACK_DEVICE="hw:0,2"
+
+# arecord format/rate/channel-count parameters used by capture scripts.
+# Note: local AUTO volume supports S32_LE with 1..4 channels and rate divisible by 5.
+HERMES_MIC_FORMAT="S32_LE"
+HERMES_MIC_RATE="16000"
+HERMES_MIC_CHANNELS="2"
+
+# Which captured channel local AUTO volume estimates background RMS from (0 = ch0).
+# For KWS accuracy set the server bridge's HERMES_MIC_CHANNEL to the same channel
+# (channel 0 recognized best in walk tests; ch0 and ch1 are NOT phase-aligned).
+HERMES_MIC_CHANNEL="0"
+
+# ALSA card index for amixer hardware controls in prepare-audio.sh.
+HERMES_ALSA_CARD="0"
+# PDM microphone gain (shared by both PDM channels; do not raise solely on RMS).
+HERMES_MIC_GAIN="8"
+
+# --- Night gate (default "off": microphone/stream run 24/7 like production) ---
+# "off"      -> night-guard.sh allowed always succeeds (24/7 listening).
+# "schedule" -> inside [HERMES_NIGHT_START_HOUR, HERMES_NIGHT_END_HOUR) local hours
+#               the stream/control gate closes unless a temporary override grant
+#               is active (action button or `night-guard.sh grant`).
+HERMES_NIGHT_MODE="off"
+HERMES_NIGHT_START_HOUR="22"
+HERMES_NIGHT_END_HOUR="7"
+# Grant duration in seconds given by pressing the top action button (code 139).
+HERMES_NIGHT_GRANT_SECONDS="1800"
+
+# --- Music streaming and volume arbitration ---
+# Enable the token-protected music control listener (music-loop.sh -> music-control.sh)
+# started by start-wake.sh. Set to "0" to disable local music control entirely.
+HERMES_MUSIC_ENABLED="1"
+# TCP control port on the speaker for music commands (never conflicts with 8767 voice control).
+HERMES_MUSIC_CTRL_PORT="8770"
+# TCP PCM stream port on the server (music_server.py raw S16_LE 48 kHz stereo -> speaker).
+HERMES_MUSIC_STREAM_PORT="8794"
+# HTTP port of music_server.py on the server (/api/voice/pause and /api/voice/resume hooks).
+HERMES_MUSIC_HTTP_PORT="8795"
+
+# --- Local AUTO volume initial calibration (overridable live) ---
+# Startup values passed to auto-volume-local-armhf via environment. A live file
+# /data/hermes/auto-volume-config ("min max floor_db ceil_db") overrides these
+# without restarting the stream (checked about once per second while running).
+HERMES_AUTO_VOLUME_MIN="40"
+HERMES_AUTO_VOLUME_MAX="100"
+HERMES_AUTO_VOLUME_FLOOR_DB="-60.0"
+HERMES_AUTO_VOLUME_CEIL_DB="-39.0"
+# Field-calibrated room values on this hardware were 40 100 -60.5 -43.3.

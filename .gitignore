@@ -1,0 +1,31 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+build/
+dist/
+*.o
+*.d
+*.so
+*.a
+speaker/build/
+
+# Local state, tokens and secrets (never commit real tokens)
+.env
+.env.*
+*.token
+token
+state/
+secrets/
+
+# Raw voice recordings and firmware/dump images belong in private backups, not git
+private/
+backups/
+*.raw
+mtd*.bin

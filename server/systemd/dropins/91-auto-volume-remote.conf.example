@@ -1,0 +1,10 @@
+# Optional drop-in: enable REMOTE Python auto-volume fallback (off by default).
+# Production default uses on-speaker C++ auto-volume-local (zero network traffic
+# for volume control). Enable this only if you run with local auto-volume disabled.
+[Service]
+Environment=HERMES_AUTO_VOLUME_REMOTE=1
+Environment=HERMES_AUTO_VOLUME_MIN=40
+Environment=HERMES_AUTO_VOLUME_MAX=80
+Environment=HERMES_AUTO_VOLUME_FLOOR_DB=-52
+Environment=HERMES_AUTO_VOLUME_CEIL_DB=-25
+Environment=HERMES_AUTO_VOLUME_INTERVAL=2.5

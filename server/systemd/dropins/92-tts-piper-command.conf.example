@@ -1,0 +1,11 @@
+# Optional TTS drop-in: external Piper CLI via `command` backend (Polish example).
+# Replace ALL /path/to/... values with real ABSOLUTE paths on your server
+# (systemd does NOT expand $HOME inside Environment=). Keep Environment="KEY=value"
+# quoting for values with spaces, and if a path contains `%` write it as `%%`.
+# Save as ~/.config/systemd/user/hermes-speaker-audio.service.d/92-tts-piper-command.conf
+# then: systemctl --user daemon-reload && systemctl --user restart hermes-speaker-audio.service
+# See docs/TTS.md §4.B for how to install Piper and download the voice pair (.onnx + .onnx.json).
+[Service]
+Environment=HERMES_SPEAKER_TTS_BACKEND=command
+Environment="HERMES_SPEAKER_TTS_COMMAND=/path/to/piper-venv/bin/python -m piper -m /path/to/models/pl_PL-gosia-medium.onnx --output_file {out_wav}"
+Environment=HERMES_SPEAKER_TTS_COMMAND_TIMEOUT=60

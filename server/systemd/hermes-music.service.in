@@ -1,0 +1,41 @@
+# User-level systemd unit template for the Hermes L05G music and volume API service.
+# install-service.sh --with-music-service substitutes SERVER_DIR, PYTHON_BIN, STATE_DIR
+# and SPEAKER_IP placeholders.
+#
+# Required local configuration (not hardcoded here on purpose):
+# Set HERMES_SPEAKER_IP and HERMES_SPEAKER_TOKEN_FILE with a user drop-in:
+#   systemctl --user edit hermes-music.service
+# Example drop-in (~/.config/systemd/user/hermes-music.service.d/override.conf):
+#   [Service]
+#   Environment=HERMES_SPEAKER_IP=192.0.2.20
+#   Environment=HERMES_SPEAKER_TOKEN_FILE=/path/to/shared/hermes-token
+#   # Optional if yt-dlp / ffmpeg / node live in non-standard locations:
+#   # Environment=HERMES_YTDLP_BIN=/path/to/venv/bin/yt-dlp
+#   # Environment=HERMES_FFMPEG_BIN=/usr/bin/ffmpeg
+#   # Environment=HERMES_NODE_BIN_DIR=/usr/bin
+# Use a copy of the speaker's bearer token file with mode 0600 owned by this user
+# (or omit HERMES_SPEAKER_TOKEN_FILE to share state-dir/token with the bridge service).
+# If HERMES_MUSIC_TOKEN_FILE is set it overrides the music HTTP token; by default
+# the service uses the same bridge token (HERMES_SPEAKER_TOKEN_FILE / state-dir/token).
+[Unit]
+Description=Hermes L05G music and volume API service
+After=network-online.target hermes-speaker-audio.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=__SERVER_DIR__
+Environment=PYTHONUNBUFFERED=1
+Environment=HERMES_SPEAKER_STATE_DIR=__STATE_DIR__
+Environment=HERMES_SPEAKER_IP=__SPEAKER_IP__
+Environment=HERMES_MUSIC_HOST=0.0.0.0
+Environment=HERMES_MUSIC_HTTP_PORT=8795
+Environment=HERMES_MUSIC_PCM_PORT=8794
+ExecStart=__PYTHON_BIN__ __SERVER_DIR__/music_server.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,209 @@
+
+  var PX_BIN_HEX = '@PX_HEX@', PX_OFFS = @PX_OFFS@, CONN_HEX = '@CONN_HEX@';
+  var DG_PRE_HEX = '2000000001000000000000000000000001000000000000006ddb0b000000000010000000000000000800000000000000100000000000000008000000000000001a0000001200000044475f5052455f424541434f4e5f30303031000000000000', DG_POST_HEX = '2000000001000000000000000000000001000000000000006ddb0b00000000001000000000000000080000000000000010000000000000000800000000000000190000001100000044475f504f53545f424541434f4e5f303200000000000000';
+  var BRAW_HEX = '00000000000000000000000000000000002000000100000000000000000000000000000000010000000000000000000002000000000000000000000000000000ffffffffffffffff00000000000000000000000000000000443322110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000', ACCEPT_UNI_HEX = '200000000100000000000000030000000100000000000000a2bb0d00000000000800000000000000', CS_HEX = '200000000100000000000000010000000100000000000000a3bb0d0000000000100000000000000000000000ffffffff';
+  var ST_ADDR = (CMEM + 0x730000)>>>0, PRODS = (CMEM + 0x736000)>>>0, GPRODS = (CMEM + 0x73c000)>>>0;
+  var BRAW = (CMEM + 0x680000)>>>0, MSG2 = (CMEM + 0x690000)>>>0, MSG_CS = (CMEM + 0x698000)>>>0, CONN_MSG = (CMEM + 0x6a0000)>>>0;
+  function writeCStrCM(a, s) {
+    for (var i = 0; i < s.length; i += 4) {
+      var w = 0;
+      for (var k = 0; k < 4; k++) w |= ((i+k < s.length ? s.charCodeAt(i+k) : 0) << (k*8));
+      w32((a + i)>>>0, w>>>0);
+    }
+    w32((a + ((s.length+3)&~3))>>>0, 0);
+  }
+  function scanBibTry() {
+    var wantPtr = (CMEM + 0x720000)>>>0, cntPtr = (CMEM + 0x720100)>>>0, outBase = (CMEM + 0x721000)>>>0, sargs = (CMEM + 0x720200)>>>0;
+    w32(wantPtr, (ebCS + 0x4cbb2c)>>>0); w32(cntPtr, 0);
+    w32(sargs+0, 0x70000000); w32(sargs+4, 0xe0000000); w32(sargs+8, (ebCS + 0x3772878)>>>0); w32(sargs+12, fnQHS>>>0);
+    w32(sargs+16, 16); w32(sargs+20, wantPtr>>>0); w32(sargs+24, cntPtr>>>0); w32(sargs+28, outBase>>>0);
+    cCall('cm_fs_scan_live', sargs>>>0, 0,0,0,0);
+    var n = r32(cntPtr)>>>0; if (n > 16) n = 16;
+    for (var i = 0; i < n; i++) { var hh = r32(outBase + i*4)>>>0; if (hh && (satOf(hh) & 0xffff) === 18) return hh; }
+    return 0;
+  }
+  function getCmd() {
+    try { var x = new XMLHttpRequest(); x.open('GET', '/cmd?cb=' + Date.now(), false); x.send(null); return String(x.responseText); }
+    catch(e) { return ''; }
+  }
+  function userTest() {
+    eval('');
+    try {
+      var tries = 0;
+      function findBib() {
+        var hBIB = scanBibTry();
+        if (!hBIB || (satOf(hBIB) & 0xffff) !== 18) {
+          tries++;
+          if (tries < 15) { setTimeout(findBib, 200); return; }
+          report('qt_done', 'no hBIB'); return;
+        }
+        startAll(hBIB);
+      }
+      findBib();
+    } catch(e) { report('qt_err0', String(e)); }
+  }
+  function startAll(hBIB) {
+    var STR = (CMEM + 0x660000)>>>0, INFO = (CMEM + 0x670000)>>>0;
+    writeCStrCM(STR, 'blink.mojom.QuicTransportConnector');
+    for (var k = 0; k < 8; k++) w32((INFO + k*4)>>>0, 0);
+    cCall('cm_gi_send_only', hBIB>>>0, 0, STR>>>0, INFO>>>0);
+    var hQTC = r32((INFO + 8)>>>0)>>>0;
+    setTimeout(function() {
+      try {
+        if (!hQTC || (satOf(hQTC) & 0xffff) !== 18) { report('qt_done', 'qtc bad'); return; }
+        var CODE_A = (CMEM + 0x210000)>>>0, CFG = (CMEM + 0x600000)>>>0, RES = (CMEM + 0x710000)>>>0, OUTB = (CMEM + 0x620000)>>>0;
+        writeHexCM(CODE_A, PX_BIN_HEX);
+        writeHexCM(CONN_MSG, CONN_HEX);
+        writeHexCM(BRAW, BRAW_HEX);
+        writeHexCM(MSG2, ACCEPT_UNI_HEX);
+        writeHexCM(MSG_CS, CS_HEX);
+        w32((BRAW + 0x00)>>>0, (ebCS + 0x36b27a0)>>>0);
+        w32((BRAW + 0x0c)>>>0, (ebCS + 0x374e870)>>>0);
+        w32((BRAW + 0x20)>>>0, (ebCS + 0x3900aec)>>>0);
+        w32((BRAW + 0x28)>>>0, (ebCS + 0x5890f8)>>>0);
+        w32((BRAW + 0x2c)>>>0, (ebCS + 0x5890f8)>>>0);
+        w32((BRAW + 0x19c)>>>0, (ebCS + 0x36b9988)>>>0);
+        for (var k = 0; k < 40; k++) w32((RES + k*4)>>>0, 0);
+        w32(CFG + 0, (ebCS + 0x3915028)>>>0);
+        w32(CFG + 4, (CKIT_BASE + CKIT_SYMS['sys7'])>>>0);
+        w32(CFG + 8, OUTB>>>0);
+        w32(CFG + 12, RES>>>0);
+        w32(CFG + 16, hQTC>>>0);
+        w32(CFG + 20, CONN_MSG>>>0);
+        w32(CFG + 24, (CONN_HEX.length >>> 1)>>>0);
+        callArm((CODE_A + PX_OFFS['qt_connect'] + 1)>>>0, CFG>>>0, 0,0,0);
+        var hQT = r32(RES + 7*4)>>>0, hQCr = r32(RES + 8*4)>>>0, hHs = r32(RES + 2*4)>>>0;
+        window.__keep = window.__keep || [];
+        window.__keep.push(hQT, hQCr, hHs, hQTC);
+        window.__hQT = hQT;
+        report('qt_ready', 'hQT=' + hQT + ' hQCr=' + hQCr + ' sat=' + satOf(hQT));
+        if (hQT) startCmdLoop();
+      } catch(e) { report('qt_err2', String(e)); }
+    }, 300);
+  }
+  function startCmdLoop() {
+    var lastCmd = '';
+    setInterval(function() {
+      var c = getCmd();
+      if (!c || c === lastCmd) return;
+      lastCmd = c;
+      var p = c.split(':');
+      if (p[0] === 'MKP') makeParks(parseInt(p[1], 10), p[2]);
+      else if (p[0] === 'WRSL') writeSlices(parseInt(p[1], 10), p[2]);
+      else if (p[0] === 'GACC') doGacc(parseInt(p[1], 10), parseInt(p[2], 10));
+      else if (p[0] === 'DRN') drainQt(p[2]);
+      else if (p[0] === 'ULN') runUlN(parseInt(p[1], 10), parseInt(p[2], 10), parseInt(p[3], 10), parseInt(p[4], 10), p[5]);
+      else if (p[0] === 'SBHEX') setBrawHex(p[1]);
+      else if (p[0] === 'SETBS') {
+        for (var i = 0; i < 106; i++) w32((BRAW + i*4)>>>0, 0);
+        w32(BRAW>>>0, (ebCS + parseInt(p[1], 16))>>>0);
+        w32((BRAW + 0x58)>>>0, parseInt(p[2], 10)>>>0);
+        w32((BRAW + 0x19c)>>>0, (ebCS + 0x37b68e4)>>>0);
+        report('bs_set', parseInt(p[2], 10) + ' b0=' + (r32(BRAW)>>>0).toString(16));
+      }
+    }, 20);
+  }
+  function drainQt(tag) {
+    var CODE_A = (CMEM + 0x210000)>>>0, CFG = (CMEM + 0x600300)>>>0, RD = (CMEM + 0x711000)>>>0;
+    var mt = (ebCS + 0x3915028)>>>0;
+    w32(CFG + 0, mt); w32(CFG + 4, window.__hQT>>>0); w32(CFG + 8, (CMEM + 0x650000)>>>0);
+    w32(CFG + 12, (CMEM + 0x652000)>>>0); w32(CFG + 16, (CMEM + 0x653000)>>>0); w32(CFG + 20, RD);
+    callArm((CODE_A + PX_OFFS['drain_qt_c'] + 1)>>>0, CFG>>>0, 0,0,0);
+    report('drain_done', String(tag) + ' drained=' + (r32(RD)>>>0) + ' satQT=' + satOf(window.__hQT>>>0));
+  }
+  function makeParks(n, tag) {
+    var CODE_A = (CMEM + 0x210000)>>>0, CFG = (CMEM + 0x600000)>>>0, RES = (CMEM + 0x710000)>>>0;
+    var mt = (ebCS + 0x3915028)>>>0, sys7 = (CKIT_BASE + CKIT_SYMS['sys7'])>>>0;
+    for (var k = 0; k < 16; k++) w32(RES + k*4, 0);
+    w32(CFG + 0, mt); w32(CFG + 4, sys7); w32(CFG + 8, window.__hQT>>>0);
+    w32(CFG + 12, MSG_CS>>>0); w32(CFG + 16, (CS_HEX.length >>> 1)>>>0);
+    w32(CFG + 20, n); w32(CFG + 24, PRODS>>>0); w32(CFG + 28, RES>>>0);
+    callArm((CODE_A + PX_OFFS['make_out_n'] + 1)>>>0, CFG>>>0, 0,0,0);
+    window.__keep = window.__keep || [];
+    for (var j = 0; j < n; j++) { var h = r32(PRODS + j*4)>>>0; if (h) window.__keep.push(h); }
+    window.__nPark = n;
+    var okN = r32(RES)>>>0, failN = r32(RES+4)>>>0;
+    setTimeout(function() { report('make_parks_done', String(tag) + ' okN=' + okN + ' failN=' + failN); }, 300);
+  }
+  function writeSlices(n, tag) {
+    var CODE_A = (CMEM + 0x210000)>>>0, CFG = (CMEM + 0x600100)>>>0, RES = (CMEM + 0x710100)>>>0;
+    var mt = (ebCS + 0x3915028)>>>0;
+    for (var k = 0; k < 16; k++) w32(RES + k*4, 0);
+    w32(CFG + 0, mt); w32(CFG + 4, PRODS>>>0); w32(CFG + 8, n); w32(CFG + 12, BRAW>>>0); w32(CFG + 16, 424); w32(CFG + 20, RES>>>0);
+    callArm((CODE_A + PX_OFFS['write_slices_once'] + 1)>>>0, CFG>>>0, 0,0,0);
+    var okN = r32(RES)>>>0, badN = r32(RES+4)>>>0, sumW = r32(RES+8)>>>0;
+    report('write_slices_done', String(tag) + ' ok=' + okN + ' bad=' + badN + ' sumW=' + sumW + ' b0=' + (r32(BRAW)>>>0).toString(16) + ' b58=' + (r32(BRAW+0x58)>>>0).toString(16) + ' b1a0=' + (r32(BRAW+0x1a0)>>>0).toString(16));
+  }
+  function doGacc(rid, nGuard) {
+    for (var i = 0; i < 128; i++) w32((ST_ADDR + i*4)>>>0, 0);
+    var CODE_A = (CMEM + 0x210000)>>>0, CFG = (CMEM + 0x600000)>>>0;
+    var mt = (ebCS + 0x3915028)>>>0, sys7 = (CKIT_BASE + CKIT_SYMS['sys7'])>>>0;
+    var tmpB = (CMEM + 0x650000)>>>0, tmpH = (CMEM + 0x652000)>>>0, tmpN = (CMEM + 0x653000)>>>0;
+    w32(CFG + 0, mt); w32(CFG + 4, sys7); w32(CFG + 8, window.__hQT>>>0);
+    w32(CFG + 12, MSG_CS); w32(CFG + 16, CS_HEX.length >>> 1); w32(CFG + 20, nGuard);
+    w32(CFG + 24, MSG2); w32(CFG + 28, ACCEPT_UNI_HEX.length >>> 1); w32(CFG + 32, GPRODS);
+    w32(CFG + 36, ST_ADDR); w32(CFG + 40, tmpB); w32(CFG + 44, tmpH); w32(CFG + 48, tmpN); w32(CFG + 52, 50);
+    report('pre_gacc', 'r=' + rid + ' satQT=' + satOf(window.__hQT>>>0));
+    if (rid >= 9000) {
+      var DGP = (CMEM + 0x6a8000)>>>0, DGQ = (CMEM + 0x6a9000)>>>0;
+      writeHexCM(DGP, DG_PRE_HEX); writeHexCM(DGQ, DG_POST_HEX);
+      w32(CFG + 52, 120);
+      w32(CFG + 56, DGP); w32(CFG + 60, DGQ); w32(CFG + 64, DG_PRE_HEX.length >>> 1);
+      callArm((CODE_A + PX_OFFS['gacc_beacon'] + 1)>>>0, CFG>>>0, 0,0,0);
+    } else {
+      callArm((CODE_A + PX_OFFS['guard_accept'] + 1)>>>0, CFG>>>0, 0,0,0);
+    }
+    window.__keep = window.__keep || [];
+    for (var j = 0; j < nGuard; j++) { var h = r32(GPRODS + j*4)>>>0; if (h) window.__keep.push(h); }
+    var accSid = r32(ST_ADDR + 12)>>>0, f3 = r32(ST_ADDR + 8)>>>0, csR = r32(ST_ADDR + 4)>>>0;
+    var mG = -1;
+    for (var k = 0; k < csR && k < 32; k++) { if ((r32(ST_ADDR + (32+k)*4)>>>0) === accSid && mG < 0) mG = k; }
+    report('fast_acc', 'r=' + rid + ' f3=' + f3 + ' sid=' + accSid + ' mG=' + mG + ' csR=' + csR + ' satQT=' + (r32(ST_ADDR + 112)>>>0) + ' ms=' + (r32(ST_ADDR + 120)>>>0));
+    w32(ST_ADDR + 120, 0);
+    var scr = (CMEM + 0x656000)>>>0;
+    function pipeStep(nTry) {
+      try {
+        var CFG3 = (CMEM + 0x600200)>>>0;
+        w32(CFG3 + 0, mt); w32(CFG3 + 4, sys7); w32(CFG3 + 8, ST_ADDR>>>0); w32(CFG3 + 12, scr>>>0);
+        callArm((CODE_A + PX_OFFS['read_pipe_step'] + 1)>>>0, CFG3>>>0, 0,0,0);
+        var st30 = r32(ST_ADDR + 120)>>>0;
+        if (st30 !== 0 && nTry < 20) { setTimeout(function() { pipeStep(nTry+1); }, 20); return; }
+        var rr = r32(ST_ADDR + 36)|0, num = r32(ST_ADDR + 40)>>>0;
+        var hex = '';
+        for (var b = 0; b < 64; b++) {
+          var w = r32(ST_ADDR + (44 + (b & ~3)))>>>0;
+          var by = (w >>> ((b & 3)*8)) & 0xff;
+          var hs = by.toString(16); if (hs.length < 2) hs = '0' + hs;
+          hex += hs;
+        }
+        report('round_res', 'r=' + rid + ' sid=' + accSid + ' mG=' + mG + ' rr=' + rr + ' num=' + num + ' hex=' + hex);
+      } catch(e) { report('round_res', 'r=' + rid + ' ERR ' + String(e)); }
+    }
+    setTimeout(function() { pipeStep(0); }, 5);
+  }
+  var UL_BIN_HEX = '@UL_HEX@', UL_OFFS = @UL_OFFS@;
+
+  function runUlN(ulfIdx, nSend, Lval, bbSize, tag) {
+   try {
+    var ulfs = window.__ulfList || [];
+    if (ulfIdx >= ulfs.length) { report('ul_sent', String(tag) + ' BAD_IDX ulfs=' + ulfs.length); return; }
+    var CODE_B = (CMEM + 0x220000)>>>0, CFG = (CMEM + 0x600500)>>>0, RES = (CMEM + 0x711800)>>>0, TPL_UL = (CMEM + 0x6b0000)>>>0;
+    writeHexCM(CODE_B, UL_BIN_HEX);
+    var key = 'ul_' + Lval + '_' + bbSize;
+    var x2 = new XMLHttpRequest(); x2.open('GET', '/tplhex?id=' + key, false); x2.send(null);
+    writeHexCM(TPL_UL, x2.responseText);
+    for (var k = 0; k < 80; k++) w32(RES + k*4, 0);
+    w32(CFG + 0, (ebCS + 0x3915028)>>>0); w32(CFG + 4, (CKIT_BASE + CKIT_SYMS['sys7'])>>>0);
+    w32(CFG + 8, 0); w32(CFG + 12, RES>>>0); w32(CFG + 16, (ulfs[ulfIdx])>>>0); w32(CFG + 20, TPL_UL>>>0);
+    w32(CFG + 24, (CMEM + 0x658000)>>>0); w32(CFG + 28, nSend>>>0);
+    report('pre_ul', String(tag) + ' hULF=' + (ulfs[ulfIdx]) + ' satULF=' + satOf(ulfs[ulfIdx]>>>0));
+    callArm((CODE_B + UL_OFFS['do_ul_send'] + 1)>>>0, CFG>>>0, 0,0,0);
+    window.__keep = window.__keep || [];
+    for (var i = 0; i < 16; i++) { var h1 = r32(RES + (16+i*2)*4)>>>0, h2 = r32(RES + (17+i*2)*4)>>>0; if (h1) window.__keep.push(h1); if (h2) window.__keep.push(h2); }
+    report('ul_sent', String(tag) + ' okS=' + (r32(RES)>>>0) + ' qULF=' + (r32(RES+4)>>>0) + ' satULF=' + satOf(ulfs[ulfIdx]>>>0));
+   } catch(e) { report('ul_err', String(tag) + ' ' + String(e)); }
+  }
+  function setBrawHex(hex) {
+    writeHexCM(BRAW, hex);
+    report('bs_hex_set', 'n=' + (hex.length >>> 1) + ' b0=' + (r32(BRAW)>>>0).toString(16));
+  }

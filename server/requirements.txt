@@ -1,0 +1,22 @@
+# Core runtime dependencies of the Hermes L05G audio bridge.
+# Python >= 3.11 recommended (tested with 3.13).
+numpy>=1.24
+# Note: bridge decodes WAV audio via stdlib `wave` + numpy and passes float32 arrays to
+# transcribe(), so PyAV's decode_audio() is never called for WAV files. That also avoids
+# the PyAV 19 incompatibility (`metadata_errors` kwarg removed) in faster-whisper 1.2.x.
+faster-whisper>=1.1
+# Recommended default TTS backend (`wilga` via HERMES_SPEAKER_TTS_BACKEND). Omit this line
+# if you use `command` or `http` TTS backend — wilga is imported only when selected.
+# Wilga is CC BY-NC 4.0 (non-commercial). See docs/TTS.md for permissive alternatives.
+wilga>=0.3.0
+# CPU TFLite KWS backend (English hey_hermes.tflite or custom .tflite models):
+pyopen-wakeword>=1.0
+# ONNX head inference for the Polish WhisperWinKws model:
+onnxruntime>=1.17
+
+# Optional extras (install only if you use them):
+#   rhasspy-wake-raven>=0.5   # legacy template-based KWS backend ("raven")
+#   pywebrtc-audio>=0.2       # optional mic NS/AGC/HPF (HERMES_MIC_PROCESSING=1; off by default)
+#   webrtcvad-wheels>=2.0.14  # optional WebRTC VAD tail guard (HERMES_SPEAKER_ENDPOINT_VAD_GUARD=1 in
+#                             # whisper_last_word mode; pure adaptive RMS fallback works without it.
+#                             # The source-only `webrtcvad` package works too if you prefer compiling.)

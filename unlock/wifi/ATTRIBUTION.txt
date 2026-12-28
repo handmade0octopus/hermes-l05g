@@ -1,0 +1,39 @@
+Third-party attribution for bundled trigger pattern
+===================================================
+
+File: l05g_root_lib/data/js_prelude.js
+Component: V8 type-confusion trigger skeleton (CVE-2021-30599, functions stage1/doArbRead pattern).
+
+The CVE-2021-30599 TurboFan type-confusion trigger skeleton pattern used in stage1/doArbRead
+is adapted from the reference PoC pattern published in anvbis/chrome_v8_ndays
+(https://github.com/anvbis/chrome_v8_ndays), which is distributed under the MIT License:
+
+    MIT License
+
+    Copyright (c) 2022 Anvbis
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+Original vulnerability report: CVE-2021-30599, Chromium bug 1234770
+(https://crbug.com/1234770), reported by Manfred Paul on 2021-07-30.
+
+Everything else in this package (QuicTransport UAF / CVE-2021-38002 chain, ARB read/write
+plumbing, OOB leak scoring, ROP layout, C helpers in csrc/, Python runner, stage generators,
+tests, and scripts) is original code written for this project. No vendor binary, vendor
+script, Xiaomi script, or key material is bundled.

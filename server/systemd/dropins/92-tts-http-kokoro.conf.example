@@ -1,0 +1,9 @@
+# Optional TTS drop-in: OpenAI-compatible HTTP TTS server (Kokoro-FastAPI example, English).
+# Run the server bound to 127.0.0.1 (see docs/TTS.md §4.D) and match HERMES_SPEAKER_VOICE to
+# a voice your server supports. Save as ~/.config/systemd/user/hermes-speaker-audio.service.d/92-tts-http.conf
+# then: systemctl --user daemon-reload && systemctl --user restart hermes-speaker-audio.service
+[Service]
+Environment=HERMES_SPEAKER_TTS_BACKEND=http
+Environment=HERMES_SPEAKER_TTS_URL=http://127.0.0.1:8880/v1/audio/speech
+Environment=HERMES_SPEAKER_VOICE=af_heart
+Environment=HERMES_SPEAKER_TTS_TIMEOUT=60

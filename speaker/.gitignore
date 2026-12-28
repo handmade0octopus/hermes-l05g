@@ -1,0 +1,26 @@
+# Build output directories and object files
+build/
+*.o
+
+# Cross-compiled ARM binaries (build locally, never commit)
+hermes-control-armhf
+auto-volume-local-armhf
+display-segments-armhf
+input-key-listener-armhf
+stock-display-net-armhf
+stock-display-ipc-armhf
+display-write4-armhf
+is31fl3236-dump-armhf
+input-event-logger-armhf
+hermes-noop_idle
+hermes-noop_exit0
+
+# Native unit test binaries
+test_auto_volume_local
+test_control_protocol
+test_volume_arbitration
+auto-volume-local
+
+# Python bytecode
+__pycache__/
+*.pyc

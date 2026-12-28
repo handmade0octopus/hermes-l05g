@@ -1,0 +1,10 @@
+# Drop-in example for Polish "Hermes" wake word (WhisperWinKws) and improved ASR prompt.
+# Prefer using server/install-service.sh --kws-backend whisper_win --kws-config ... --apply
+# which renders this with your real paths automatically. If copying by hand, replace
+# /path/to/... below, save as 90-whisper-win-kws.conf in ~/.config/systemd/user/hermes-speaker-audio.service.d/
+# and run `systemctl --user daemon-reload && systemctl --user restart hermes-speaker-audio`.
+[Service]
+Environment=HERMES_SPEAKER_WAKE_LANGUAGE=pl
+Environment=HERMES_SPEAKER_KWS_BACKEND=whisper_win
+Environment=HERMES_SPEAKER_KWS_CONFIG=/path/to/hermes-wake-pl/deploy_config.json
+Environment=HERMES_SPEAKER_ASR_PRESET=improved_prompt

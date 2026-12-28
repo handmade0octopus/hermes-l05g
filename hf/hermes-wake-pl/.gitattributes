@@ -1,0 +1,4 @@
+# Keep the compact ONNX model and small evaluation score arrays as normal git blobs
+# (model is ~36 KB — no Git LFS required, so clones work with or without git-lfs).
+*.onnx binary
+*.npy binary

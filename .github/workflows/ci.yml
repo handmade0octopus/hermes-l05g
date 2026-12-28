@@ -1,0 +1,104 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repo-hygiene:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Secret pattern scan
+        run: python3 tools/check_secrets.py .
+      - name: Markdown relative links and anchors
+        run: python3 tools/check_links.py . --strict-anchors
+      - name: Byte-compile Python files (into temp dir only)
+        run: python3 -c "import pathlib, py_compile, tempfile; d = tempfile.mkdtemp(); [py_compile.compile(str(p), cfile=f'{d}/{i}.pyc', doraise=True) for i, p in enumerate(pathlib.Path('.').rglob('*.py')) if '.venv' not in p.parts and 'build' not in p.parts]"
+      - name: Placeholder filler smoke test on temp fixture
+        run: |
+          T=$(mktemp -d)
+          cp -r tools "$T/"
+          python3 -c "from pathlib import Path; Path('$T/sample.md').write_text('Link https://huggingface.co/' + '__HF_' + 'USERNAME__' + '/hermes-wake-pl/' + '__GITHUB_' + 'OWNER__' + '\n')"
+          python3 tools/fill_placeholders.py --root "$T" --owner ci-test-user
+          python3 tools/fill_placeholders.py --root "$T" --check
+          grep -q 'huggingface.co/ci-test-user/hermes-wake-pl/ci-test-user' "$T/sample.md"
+          rm -rf "$T"
+
+  shellcheck:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run shellcheck and syntax checks on shell scripts
+        run: |
+          mapfile -t files < <(find server speaker unlock tools -type f -name '*.sh' | sort)
+          shellcheck -S warning -P SCRIPTDIR "${files[@]}"
+          for f in "${files[@]}"; do
+            bash -n "$f"
+            if ! head -1 "$f" | grep -q 'bash'; then sh -n "$f"; fi
+          done
+
+  python-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy pytest onnxruntime pyserial
+      - name: Run offline unit tests
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+          HERMES_TEST_WIN_ONNX: ${{ github.workspace }}/hf/hermes-wake-pl/hermes_win_linear_dyn.onnx
+        run: |
+          python -m pytest -q -p no:cacheprovider server/tests
+          python -m pytest -q -p no:cacheprovider unlock/tests
+          python -m pytest -q -p no:cacheprovider kws/tests
+
+  speaker-native-and-arm-cross:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install native and ARM cross compilers + QEMU
+        run: |
+          set -euo pipefail
+          updated=0
+          for attempt in 1 2 3 4; do
+            if sudo apt-get -o Acquire::Retries=3 update -qq; then
+              updated=1
+              break
+            fi
+            echo "apt-get update failed on attempt $attempt; retrying..."
+            sleep $((attempt * 10))
+          done
+          if [ "$updated" -ne 1 ]; then
+            echo "apt-get update failed after 4 attempts" >&2
+            exit 1
+          fi
+          sudo apt-get install -y --no-install-recommends -o Acquire::Retries=3 gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf shellcheck
+          # qemu-user-static is a real package on ubuntu-24.04 (on newer Ubuntu it became virtual -> qemu-user-binfmt):
+          sudo apt-get install -y --no-install-recommends -o Acquire::Retries=3 qemu-user-static || \
+            sudo apt-get install -y --no-install-recommends -o Acquire::Retries=3 qemu-user-binfmt qemu-user
+      - name: Cross-build static ARMv7 binaries and tests
+        run: |
+          BUILD_DIR=/tmp/armhf-build bash speaker/build-armhf.sh
+      - name: Run ARM C++ unit tests under QEMU
+        run: |
+          qemu-arm-static /tmp/armhf-build/tests/test_auto_volume_local
+          qemu-arm-static /tmp/armhf-build/tests/test_control_protocol
+          if [ -x /tmp/armhf-build/tests/test_volume_arbitration ]; then
+            qemu-arm-static /tmp/armhf-build/tests/test_volume_arbitration
+          fi
+      - name: Run native x86 C++ and shell tests (and deploy E2E with fake ssh)
+        run: |
+          BUILD_DIR=/tmp/armhf-build bash speaker/test-native.sh

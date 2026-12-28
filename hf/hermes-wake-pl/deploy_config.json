@@ -1,0 +1,17 @@
+{
+  "onnx": "hermes_win_linear_dyn.onnx",
+  "threshold": 12.79725170135498,
+  "offs": [
+    -4,
+    -3,
+    -2,
+    -1,
+    0,
+    1,
+    2
+  ],
+  "whisper_model_path": "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
+  "score_type": "logit",
+  "cooldown_frames": 9,
+  "encode_bs": 8
+}

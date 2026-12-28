@@ -1,0 +1,14 @@
+# Example ~/.ssh/config entry for a hardened Xiaomi L05G speaker (Dropbear 2016.74).
+# Copy this Host block into your own ~/.ssh/config (replace <SPEAKER_IP>).
+# Do NOT use -B / blank-password authentication; use ECDSA keys.
+
+Host l05g
+    HostName <SPEAKER_IP>
+    User root
+    Port 2222
+    IdentityFile ~/.ssh/l05g_ecdsa
+    IdentitiesOnly yes
+    PreferredAuthentications publickey
+    # Note: there is no sftp-server on the speaker, and scp needs legacy mode (-O).
+    # Prefer streaming over ssh without scp/sftp, e.g.:
+    #   ssh l05g 'cat > /data/example.txt' < localfile

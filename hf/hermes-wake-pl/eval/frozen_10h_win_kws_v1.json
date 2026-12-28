@@ -1,0 +1,71 @@
+{
+  "label": "win_kws_v1_calA_frozen",
+  "onnx": "hermes_win_linear_dyn.onnx",
+  "offs": [
+    -4,
+    -3,
+    -2,
+    -1,
+    0,
+    1,
+    2
+  ],
+  "hours_by_source": {
+    "fleurs_train": 9.179883333333335,
+    "audioset_frozen": 0.958414079861111
+  },
+  "total_hours": 10.138297413194445,
+  "cooldown_frames": 9,
+  "cooldown_s": 2.16,
+  "score_type": "logit",
+  "results_by_threshold": {
+    "12.79725170135498": {
+      "fleurs_train": {
+        "events": 2,
+        "events_per_h": 0.21787,
+        "max_score": 17.7822
+      },
+      "audioset_frozen": {
+        "events": 0,
+        "events_per_h": 0.0,
+        "max_score": 10.8927
+      },
+      "all_frozen": {
+        "events": 2,
+        "events_per_h": 0.19727
+      }
+    },
+    "11.79725170135498": {
+      "fleurs_train": {
+        "events": 4,
+        "events_per_h": 0.43574,
+        "max_score": 17.7822
+      },
+      "audioset_frozen": {
+        "events": 0,
+        "events_per_h": 0.0,
+        "max_score": 10.8927
+      },
+      "all_frozen": {
+        "events": 4,
+        "events_per_h": 0.39454
+      }
+    },
+    "10.738729476928711": {
+      "fleurs_train": {
+        "events": 5,
+        "events_per_h": 0.54467,
+        "max_score": 17.7822
+      },
+      "audioset_frozen": {
+        "events": 1,
+        "events_per_h": 1.04339,
+        "max_score": 10.8927
+      },
+      "all_frozen": {
+        "events": 6,
+        "events_per_h": 0.59182
+      }
+    }
+  }
+}

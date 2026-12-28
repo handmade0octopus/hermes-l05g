@@ -1,0 +1,26 @@
+# Optional drop-in: cancellable gateway `/v1/runs` transport on a dedicated API-owned session.
+# Copy to ~/.config/systemd/user/hermes-speaker-audio.service.d/93-gateway-runs-transport.conf
+# then run: systemctl --user daemon-reload && systemctl --user restart hermes-speaker-audio.service
+#
+# How it works:
+#   - POST /v1/runs uses {"input", "session_id", "if_busy": "interrupt"} so barge-in / overlap
+#     interrupts an active turn on the same session instead of failing with HTTP 409.
+#   - The bridge polls GET /v1/runs/{run_id} every HERMES_SPEAKER_RUN_POLL_SECONDS and calls
+#     POST /v1/runs/{run_id}/stop on cancellation or HERMES_SPEAKER_LLM_TIMEOUT deadline.
+#   - The durable session (title HERMES_SPEAKER_GATEWAY_SESSION, source "api_server", never
+#     "local") is reused across restarts and rotated at most after
+#     HERMES_SPEAKER_SESSION_MAX_AGE_SECONDS (default 86400 s = 24 h).
+#   - Safety default: NO `hermes chat -c` CLI fallback on gateway failure (errors play the
+#     voice error cue instead of spawning conflicting CLI sessions). Set
+#     HERMES_SPEAKER_ALLOW_CLI_FALLBACK=1 only if you explicitly want CLI fallback.
+#   - If a gateway answers HTTP 405 on POST /v1/runs, the bridge automatically falls back
+#     to the `/api/sessions/{sid}/chat` transport.
+[Service]
+Environment="HERMES_SPEAKER_GATEWAY_TRANSPORT=runs"
+Environment="HERMES_SPEAKER_GATEWAY_SESSION=hermes-speaker-api"
+Environment="HERMES_SPEAKER_SESSION_MAX_AGE_SECONDS=86400"
+Environment="HERMES_SPEAKER_LLM_TIMEOUT=120"
+Environment="HERMES_SPEAKER_RUN_POLL_SECONDS=0.4"
+Environment="HERMES_SPEAKER_QUEUE_MAXSIZE=1"
+Environment="HERMES_SPEAKER_DEDUP_SECONDS=60"
+Environment="HERMES_SPEAKER_MAX_COMMAND_WORDS=30"
